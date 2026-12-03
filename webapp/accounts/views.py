@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import UserUpdateForm, ProfileUpdateForm
+from .services import create_profile_forms, save_profile
 from forum.models import Post
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
@@ -31,25 +31,24 @@ def profile(request, user_id=None):
 @login_required
 def edit_profile(request):
     if request.method == 'POST':
-        user_form = UserUpdateForm(request.POST, instance=request.user)
-        profile_form = ProfileUpdateForm(
+        user_form, profile_form = create_profile_forms(
+            request.user,
             request.POST,
-            request.FILES,
-            instance=request.user.profile
+            request.FILES
         )
 
         if user_form.is_valid() and profile_form.is_valid():
-            if request.POST.get('remove_picture'):
-                request.user.profile.profile_picture = None
-                request.user.profile.save()
+            save_profile(
+                request.user,
+                user_form,
+                profile_form,
+                remove_picture=request.POST.get('remove_picture')
+            )
 
-            user_form.save()
-            profile_form.save()
             messages.success(request, "Profil został zaktualizowany!")
             return redirect('profile')
     else:
-        user_form = UserUpdateForm(instance=request.user)
-        profile_form = ProfileUpdateForm(instance=request.user.profile)
+        user_form, profile_form = create_profile_forms(request.user)
 
     return render(request, 'accounts/edit_profile.html', {
         'user_form': user_form,

@@ -16,3 +16,17 @@ class Recipe(models.Model):
 
     def __str__(self):
         return self.title
+
+#Sprawdzenie bezpośrednio, czy dany przepis znajduje się w ulubionych konkretnego użytkownika
+
+    def is_favorite(self, user):
+        return self.favorites.filter(id=user.id).exists()
+
+#Usunięcie przepisu z ulubionych użytkownika (jeżeli został wcześniej dodany) lub dodanie go do ulubionych
+
+    def toggle_favorite(self, user):
+        if self.is_favorite(user):
+            self.favorites.remove(user)
+        else:
+            self.favorites.add(user)
+
