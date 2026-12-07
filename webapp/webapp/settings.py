@@ -100,16 +100,8 @@ WSGI_APPLICATION = 'webapp.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'defaultdb',
-        'USER': 'avnadmin',
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': 'pasjagotowania-pasjagotowania.c.aivencloud.com',
-        'PORT': '23184',
-        'OPTIONS': {
-            'ssl': {'ssl-mode': 'REQUIRED'},
-            'charset': 'utf8mb4',
-        },
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 

@@ -28,43 +28,47 @@ class PostForm(forms.ModelForm):
         post_type = kwargs.pop("post_type", None)
         super().__init__(*args, **kwargs)
 
-        # jeśli przepis to dodaj pola
         if post_type == "RECIPE":
             self.show_recipe_fields = True
+            RecipeFields.add_fields(self)
 
-            self.fields['ingredients'] = forms.CharField(
-                widget=forms.Textarea(attrs={
-                    'class': 'form-control',
-                    'placeholder': 'Składniki',
-                    'maxlength': 2000
-                }),
-                required=True
-            )
+class RecipeFields:
 
-            self.fields['calories'] = forms.IntegerField(
-                required=False,
-                widget=forms.NumberInput(attrs={
-                    'class': 'form-control',
-                    'placeholder': 'Kalorie'
-                })
-            )
+    @staticmethod
+    def add_fields(form):
+        form.fields['ingredients'] = forms.CharField(
+            widget=forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Składniki',
+                'maxlength': 2000
+            }),
+            required=True
+        )
 
-            self.fields['servings'] = forms.IntegerField(
-                required=False,
-                widget=forms.NumberInput(attrs={
-                    'class': 'form-control',
-                    'placeholder': 'Liczba porcji'
-                })
-            )
+        form.fields['calories'] = forms.IntegerField(
+            required=False,
+            widget=forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Kalorie'
+            })
+        )
 
-            self.fields['time'] = forms.CharField(
-                required=False,
-                widget=forms.TextInput(attrs={
-                    'class': 'form-control',
-                    'placeholder': 'Czas przygotowania',
-                    'maxlength': 100
-                })
-            )
+        form.fields['servings'] = forms.IntegerField(
+            required=False,
+            widget=forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Liczba porcji'
+            })
+        )
+
+        form.fields['time'] = forms.CharField(
+            required=False,
+            widget=forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Czas przygotowania',
+                'maxlength': 100
+            })
+        )
 
 
 # dodawanie komentarzy
