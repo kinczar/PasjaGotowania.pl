@@ -9,6 +9,7 @@ from .forms import CommentForm
 from .models import Comment
 from main.models import Recipe
 from django.http import JsonResponse
+from .services import toggle_like, prepare_ingredients
 
 # Create your views here.
 def index(request):
@@ -36,21 +37,13 @@ def add_post(request):
 
             if post_type == "recipe":
 
-                names = request.POST.getlist("ingredients_name[]")
-                amounts = request.POST.getlist("ingredients_amount[]")
-                units = request.POST.getlist("ingredients_unit[]")
-
-                ingredients_list = []
-
-                for name, amount, unit in zip(names, amounts, units):
-                    if name:
-                        ingredients_list.append(f"{name} - {amount} {unit}")
+                ingredients_list = prepare_ingredients(request.POST)
 
                 if not ingredients_list:
                     return render(request, "forum/add_post.html", {
                         "form": form,
                         "error": "Dodaj przynajmniej jeden składnik"
-                })
+                    })
 
                 post.ingredients = "\n".join(ingredients_list)
 
@@ -114,17 +107,7 @@ def delete_post(request, post_id):
 def like_post(request, post_id):
     post = Post.objects.get(id=post_id)
 
-    if request.user in post.likes.all():
-        post.likes.remove(request.user)
-        liked = False
-    else:
-        post.likes.add(request.user)
-        liked = True
-
-    return JsonResponse({
-        "likes_count": post.likes.count(),
-        "liked": liked
-    })
+    return JsonResponse(toggle_like(post, request.user))
 
 #dodawanie komentarzy tylko dla zalogowanych
 @login_required
@@ -143,7 +126,7 @@ def add_comment(request, post_id):
             post=post,
             author=request.user,
             content=content,
-            parent=parent   # 🔥 OD RAZU TUTAJ
+            parent=parent   
         )
 
         return JsonResponse({
@@ -160,17 +143,7 @@ def add_comment(request, post_id):
 def like_comment(request, comment_id):
     comment = Comment.objects.get(id=comment_id)
 
-    if request.user in comment.likes.all():
-        comment.likes.remove(request.user)
-        liked = False
-    else:
-        comment.likes.add(request.user)
-        liked = True
-
-    return JsonResponse({
-        "likes_count": comment.likes.count(),
-        "liked": liked
-    })
+    return JsonResponse(toggle_like(comment, request.user))
 
 @login_required
 def delete_comment(request, comment_id):
