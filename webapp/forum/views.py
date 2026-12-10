@@ -9,7 +9,12 @@ from .forms import CommentForm
 from .models import Comment
 from main.models import Recipe
 from django.http import JsonResponse
-from .services import toggle_like, prepare_ingredients
+from .services import (
+    toggle_like,
+    prepare_ingredients,
+    prepare_recipe_data,
+    create_or_update_recipe,
+)
 
 # Create your views here.
 def index(request):
@@ -36,7 +41,6 @@ def add_post(request):
             post_type = request.POST.get("post_type")
 
             if post_type == "recipe":
-
                 ingredients_list = prepare_ingredients(request.POST)
 
                 if not ingredients_list:
@@ -45,41 +49,12 @@ def add_post(request):
                         "error": "Dodaj przynajmniej jeden składnik"
                     })
 
-                post.ingredients = "\n".join(ingredients_list)
-
-                post.calories = request.POST.get("calories") or None
-                post.servings = request.POST.get("servings") or None
-
-                time_value = request.POST.get("time_value")
-                time_unit = request.POST.get("time_unit")
-
-                if time_value:
-                    post.time = f"{time_value} min"
+                prepare_recipe_data(post, request.POST, ingredients_list)
 
             post.save()
 
             if post.post_type == "recipe":
-                prep_time_value = None
-
-                if post.time:
-                    try:
-                        prep_time_value = int(str(post.time).replace(" min", "").strip())
-                    except ValueError:
-                        prep_time_value = None
-
-                Recipe.objects.update_or_create(
-                    forum_post_id=post.id,
-                    defaults={
-                        "title": post.title,
-                        "description": post.body,
-                        "ingredients": post.ingredients if post.ingredients else "",
-                        "instructions": post.body,
-                        "prep_time": prep_time_value,
-                        "calories": post.calories,
-                        "servings": post.servings,
-                        "image": post.image,
-                    }
-                )
+                create_or_update_recipe(post)
 
             return redirect('/forum/')
 
